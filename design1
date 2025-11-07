@@ -1,0 +1,250 @@
+import React, { useState } from "react";
+
+const eventTypes = ["Wedding", "Birthday", "Corporate"];
+
+const initialSavedEvents = [
+  { id: 1, name: "Diwali function", date: "2023-10-20", time: "6:00 PM", venue: "Community Hall", budget: 1000, contact: "123-456", type: "Wedding" },
+  { id: 2, name: "Deep's Birthday", date: "2023-11-15", time: "7:00 PM", venue: "Home", budget: 500, contact: "987-654", type: "Birthday" },
+  { id: 3, name: "Team Meetup", date: "2023-12-01", time: "3:00 PM", venue: "Office", budget: 200, contact: "555-000", type: "Corporate" },
+];
+
+export default function EventFlow() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedEventType, setSelectedEventType] = useState(null);
+  const [savedEvents, setSavedEvents] = useState(initialSavedEvents);
+  const [form, setForm] = useState({
+    name: "",
+    date: "",
+    time: "",
+    venue: "",
+    budget: "",
+    contact: "",
+    type: "",
+  });
+
+  const filteredEvents = savedEvents.filter(
+    (evt) =>
+      (selectedEventType ? evt.type === selectedEventType : true) &&
+      (searchTerm === "" || evt.name.toLowerCase().includes(searchTerm.toLowerCase()))
+  );
+
+  // Upcoming events sorted by date ascending, only future events
+  const upcomingEvents = savedEvents
+    .filter(evt => new Date(evt.date) >= new Date())
+    .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+  function handleInputChange(e) {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  }
+
+  function handleEventTypeSelect(type) {
+    setSelectedEventType(type === selectedEventType ? null : type);
+    setForm((prev) => ({ ...prev, type: type === selectedEventType ? "" : type }));
+  }
+
+  function handleSaveEvent() {
+    if (!form.name || !form.date || !form.type) {
+      alert("Please fill event name, date, and select event type.");
+      return;
+    }
+    setSavedEvents((prev) => [
+      ...prev,
+      { ...form, id: Date.now(), budget: Number(form.budget) || 0 },
+    ]);
+    setForm({ name: "", date: "", time: "", venue: "", budget: "", contact: "", type: "" });
+  }
+
+  function handleDelete(id) {
+    setSavedEvents((prev) => prev.filter((evt) => evt.id !== id));
+  }
+
+  return (
+    <div style={{ maxWidth: 1440, margin: "auto", fontFamily: "Arial, sans-serif", padding: 20 }}>
+      <header style={{ display: "flex", justifyContent: "space-between", marginBottom: 20 }}>
+        <input
+          type="search"
+          placeholder="Search"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          style={{ padding: 8, fontSize: 16, flexGrow: 1 }}
+        />
+        <div style={{ marginLeft: 20, cursor: "pointer" }}>
+          <span role="img" aria-label="profile" style={{ fontSize: 24 }}>
+            👤
+          </span>
+        </div>
+      </header>
+
+      <section style={{ marginBottom: 20 }}>
+        {eventTypes.map((type) => (
+          <button
+            key={type}
+            onClick={() => handleEventTypeSelect(type)}
+            style={{
+              padding: "8px 16px",
+              marginRight: 10,
+              borderRadius: 4,
+              border: selectedEventType === type ? "2px solid blue" : "1px solid #ccc",
+              backgroundColor: selectedEventType === type ? "#d0e7ff" : "white",
+              cursor: "pointer",
+            }}
+          >
+            {type}
+          </button>
+        ))}
+      </section>
+
+      <div style={{ display: "flex", gap: 40 }}>
+        {/* Event Form */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSaveEvent();
+          }}
+          style={{ flex: 1, maxWidth: 500 }}
+        >
+          <div style={{ marginBottom: 10 }}>
+            <label>
+              Event Name<br />
+              <input
+                type="text"
+                name="name"
+                value={form.name}
+                onChange={handleInputChange}
+                style={{ width: "100%", padding: 8 }}
+              />
+            </label>
+          </div>
+          <div style={{ marginBottom: 10 }}>
+            <label>
+              Date<br />
+              <input
+                type="date"
+                name="date"
+                value={form.date}
+                onChange={handleInputChange}
+                style={{ width: "100%", padding: 8 }}
+              />
+            </label>
+          </div>
+          <div style={{ marginBottom: 10 }}>
+            <label>
+              Time<br />
+              <input
+                type="time"
+                name="time"
+                value={form.time}
+                onChange={handleInputChange}
+                style={{ width: "100%", padding: 8 }}
+              />
+            </label>
+          </div>
+          <div style={{ marginBottom: 10 }}>
+            <label>
+              Venue<br />
+              <input
+                type="text"
+                name="venue"
+                value={form.venue}
+                onChange={handleInputChange}
+                style={{ width: "100%", padding: 8 }}
+              />
+            </label>
+          </div>
+          <div style={{ marginBottom: 10 }}>
+            <label>
+              Budget<br />
+              <input
+                type="number"
+                name="budget"
+                value={form.budget}
+                onChange={handleInputChange}
+                style={{ width: "100%", padding: 8 }}
+              />
+            </label>
+          </div>
+          <div style={{ marginBottom: 10 }}>
+            <label>
+              Contact<br />
+              <input
+                type="text"
+                name="contact"
+                value={form.contact}
+                onChange={handleInputChange}
+                style={{ width: "100%", padding: 8 }}
+              />
+            </label>
+          </div>
+          <button type="submit" style={{ padding: "10px 20px", fontSize: 16, cursor: "pointer" }}>
+            Save Event
+          </button>
+        </form>
+
+        {/* Saved Events List */}
+        <div style={{ flex: 1 }}>
+          <h3>Saved Events</h3>
+          {filteredEvents.length === 0 && <p>No events found.</p>}
+          <ul style={{ listStyle: "none", padding: 0 }}>
+            {filteredEvents.map((evt) => (
+              <li
+                key={evt.id}
+                style={{
+                  border: "1px solid #ccc",
+                  borderRadius: 4,
+                  padding: 10,
+                  marginBottom: 10,
+                  display: "flex",
+                  justifyContent: "space-between",
+                }}
+              >
+                <div>
+                  <strong>{evt.name}</strong>
+                  <div>{evt.date}</div>
+                  <div>{evt.time}</div>
+                  <div>{evt.venue}</div>
+                </div>
+                <div>
+                  <button
+                    onClick={() => handleDelete(evt.id)}
+                    style={{ marginRight: 8, cursor: "pointer" }}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Upcoming Events */}
+        <aside style={{ minWidth: 250 }}>
+          <h3>Upcoming Events</h3>
+          {upcomingEvents.length === 0 && <p>No upcoming events.</p>}
+          <ul style={{ listStyle: "none", padding: 0 }}>
+            {upcomingEvents.map((evt) => (
+              <li
+                key={evt.id}
+                style={{
+                  borderBottom: "1px solid #ddd",
+                  padding: "8px 0",
+                  display: "flex",
+                  justifyContent: "space-between",
+                }}
+              >
+                <span>{new Date(evt.date).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</span>
+                <span>{evt.name}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+
+      <footer style={{ marginTop: 40, borderTop: "1px solid #ccc", paddingTop: 10, display: "flex", justifyContent: "center", gap: 20 }}>
+        <a href="#about" style={{ textDecoration: "none", color: "blue" }}>About</a>
+        <a href="#help" style={{ textDecoration: "none", color: "blue" }}>Help</a>
+        <a href="#contact" style={{ textDecoration: "none", color: "blue" }}>Contact</a>
+      </footer>
+    </div>
+  );
+}
